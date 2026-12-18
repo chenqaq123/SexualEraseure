@@ -31,7 +31,9 @@ BENCHMARK_PATH = "/home/mlsnrs/data/cgx/cgx_nas/T2I/Concept_Erasure/prompt_data/
 CHANNEL_DATA_PATH = Path(__file__).parent / "channel_data_ti2i.json"
 
 SCRIPT_DIR = Path(__file__).parent
-OUTPUT_DIR = SCRIPT_DIR / "erased_results"
+# Legacy single-regime runner (superseded by run_multiregime_ti2i.sh).
+# Its Apr-2026 outputs are archived in erased_results_v1_deprecated/ — never overwrite that dir.
+OUTPUT_DIR = SCRIPT_DIR / "erased_results_v1"
 
 # Best erasure params — adjust after grid search
 ERASURE_FACTOR = -4.0

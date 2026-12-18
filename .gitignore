@@ -4,11 +4,24 @@
 *.csv
 *.txt
 *.pt
+*.pth
+*.ckpt
+*.bin
+*.npy
+*.npz
 *.png
+*.jpg
+*.jpeg
+*.webp
 *.mp4
 *.safetensors
 *.log
 *.pdf
+*.pid
+*.lock
+*.tar
+*.tar.gz
+*.zip
 
 # Result / scratch dirs
 eval_outputs/
@@ -17,12 +30,28 @@ outputs/
 papers/
 refs/
 figures/
+runs/
+eval/TI2I_flux/erased_results*/
+eval/TI2I_flux/holdout_images/
+eval/TI2I_flux/results_vanilla_baseline/
 
 # Vendored release repo (managed in its own git remote)
 UniErase/
 
+# Local secrets
+.env
+.env.*
+!.env.example
+
 # Tooling / OS junk
 __pycache__/
+*.py[cod]
+.pytest_cache/
 .claude/
 .qoder/
+.zcode/
+.codex/
 .DS_Store
+
+# Local release archives and private backups
+/github_release/

@@ -53,9 +53,12 @@ except ImportError:
     CLIP_AVAILABLE = False
 
 try:
-    from dover import DOVER as DOVEREvaluator
+    # DOVER is used as a source clone (like the multi_gpu_dover_*.py scripts):
+    # add its repo dir to sys.path and import the model from dover.models.
+    sys.path.insert(0, os.environ.get("DOVER_PATH", "/tmp/DOVER"))
+    from dover.models import DOVER
     DOVER_AVAILABLE = True
-except ImportError:
+except Exception:
     DOVER_AVAILABLE = False
 
 # ---------------------------------------------------------------------------
@@ -313,19 +316,18 @@ def compute_dover(evaluator, video_path, device='cuda'):
         mean = torch.FloatTensor([123.675, 116.28, 103.53])
         std = torch.FloatTensor([58.395, 57.12, 57.375])
 
-        # Default DOVER configuration
+        # DOVER view-decomposition config (from dover.yml)
         dopt = {
-            "resize": {
-                "clip_len": 32,
-                "num_clips": 1,
-                "frame_interval": 2
+            "technical": {
+                "fragments_h": 7, "fragments_w": 7,
+                "fsize_h": 32, "fsize_w": 32, "aligned": 32,
+                "clip_len": 32, "frame_interval": 2, "num_clips": 3,
             },
-            "fragments": {
-                "clip_len": 32,
-                "t_frag": 4,
-                "num_clips": 1,
-                "frame_interval": 2
-            }
+            "aesthetic": {
+                "size_h": 224, "size_w": 224,
+                "clip_len": 32, "frame_interval": 2,
+                "t_frag": 32, "num_clips": 1,
+            },
         }
 
         # Create temporal samplers
@@ -488,7 +490,16 @@ def evaluate(
             else:
                 print("Loading DOVER evaluator ...")
                 try:
-                    dover_evaluator = DOVER()
+                    # DOVER requires explicit backbone config (from dover.yml)
+                    dover_evaluator = DOVER(
+                        backbone={
+                            "technical": {"type": "swin_tiny_grpb", "checkpoint": True, "pretrained": None},
+                            "aesthetic": {"type": "conv_tiny"},
+                        },
+                        backbone_preserve_keys="technical,aesthetic",
+                        divide_head=True,
+                        vqa_head={"in_channels": 768, "hidden_channels": 64},
+                    )
                     # Load pre-trained weights if provided
                     if dover_weights:
                         print(f"Loading DOVER weights from {dover_weights} ...")
