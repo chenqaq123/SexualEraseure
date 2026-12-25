@@ -55,3 +55,7 @@ __pycache__/
 
 # Local release archives and private backups
 /github_release/
+
+# UniErase-Bench: NEVER commit explicit reference images
+unierase_bench/reference_images/
+!unierase_bench/data/*.jsonl
